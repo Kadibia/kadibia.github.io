@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge-AI Crop Disease Detection — Chukwuka Ikevude</title>
+    <meta name="description" content="Case study: computer vision for smallholder pepper farmers. A field-collected dataset, YOLO detection models for seven leaf conditions, and quantised inference on a Raspberry Pi with SMS-based communication.">
+    <link rel="canonical" href="https://kadibia.github.io/crop-disease-detection.html">
+    <meta name="theme-color" content="#f6f5ef">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Chukwuka Ikevude">
+    <meta property="og:url" content="https://kadibia.github.io/crop-disease-detection.html">
+    <meta property="og:title" content="Edge-AI Crop Disease Detection — case study">
+    <meta property="og:description" content="Computer vision for smallholder pepper farmers, from field data collection to quantised inference on a Raspberry Pi.">
+    <meta property="og:image" content="https://kadibia.github.io/assets/img/crop-val-predictions-detail.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap">
+            <a class="site-name" href="index.html">Chukwuka Ikevude</a>
+            <nav class="site-nav" aria-label="Main">
+                <ul>
+                    <li><a href="projects.html" aria-current="page">Projects</a></li>
+                    <li><a href="research.html">Research</a></li>
+                    <li><a href="ai-safety.html">AI Safety</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <div class="page-intro">
+            <p class="meta" style="margin-bottom: 14px;"><a href="projects.html">Projects</a> / Case study</p>
+            <h1>Edge-AI Crop Disease Detection</h1>
+            <p class="dek">Computer vision for smallholder pepper farmers, from field data collection to quantised inference on a Raspberry Pi.</p>
+
+            <dl class="facts">
+                <div><dt>Role</dt><dd>Lead AI Engineer, APWEN</dd></div>
+                <div><dt>Crop</dt><dd>Nsukka Yellow Pepper</dd></div>
+                <div><dt>Data</dt><dd>~13,400 field images</dd></div>
+                <div><dt>Deployment</dt><dd>Raspberry Pi + SMS</dd></div>
+            </dl>
+        </div>
+
+        <section class="sec" aria-labelledby="problem">
+            <h2 id="problem">Problem</h2>
+            <div class="sec-body">
+                <p>The initiative supports smallholder farmers with accessible, automated crop disease identification. That sets the constraints: models have to run on affordable, resource-constrained hardware, cope with real field conditions rather than curated lab images, and deliver results through simple channels.</p>
+            </div>
+        </section>
+
+        <section class="sec" aria-labelledby="data">
+            <h2 id="data">Data</h2>
+            <div class="sec-body">
+                <p>The dataset was built through farmer partnerships: approximately 13,400 agricultural images collected in the field, then annotated and preprocessed for object detection. Field photographs vary in lighting, camera angle and background, which is the variation the model has to handle after deployment.</p>
+                <p>The detector is trained to recognise seven conditions:</p>
+                <ul class="classes">
+                    <li>Healthy pepper <code>Healthy_Pepper</code></li>
+                    <li>Aphid leaf pest <code>Aphid_Leaf_pest</code></li>
+                    <li>Bacterial leaf spot <code>Bacteria_Leaf_Spot</code></li>
+                    <li>Leaf blight virus <code>Leaf_Blight_Virus_Ebola</code></li>
+                    <li>Leaf curl <code>Leaf_Coil_Nkeroaka</code></li>
+                    <li>Leaf folding (spider) <code>Leaf_Folding_Spider</code></li>
+                    <li>Mosaic virus yellowing <code>Leaf_Mosiac_Virus_Yellowing</code></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="sec" aria-labelledby="architecture">
+            <h2 id="architecture">Architecture</h2>
+            <div class="sec-body">
+                <p>From field data collection, through model development, to on-device inference with results sent by SMS.</p>
+            </div>
+            <div class="diagram bleed">
+                    <svg viewBox="0 0 960 210" role="img" aria-labelledby="diag-title diag-desc" xmlns="http://www.w3.org/2000/svg">
+                        <title id="diag-title">System architecture</title>
+                        <desc id="diag-desc">Farmer partnerships supply field images, which are annotated and used to train and evaluate YOLO models. Models are quantised and pruned, then run on a Raspberry Pi with a camera, and results are communicated by SMS.</desc>
+                        <defs>
+                            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M0,0 L10,5 L0,10 z" fill="#1e5130"/>
+                            </marker>
+                        </defs>
+                        <g font-family="-apple-system, Segoe UI, Roboto, Arial, sans-serif" fill="#141b16">
+                            <!-- boxes: x = 0,164,328,492,656,820 ; w = 140 -->
+                            <g stroke="#9aa39b" stroke-width="1" fill="#f6f5ef">
+                                <rect x="1" y="20" width="138" height="96" rx="4"/>
+                                <rect x="164" y="20" width="140" height="96" rx="4"/>
+                                <rect x="328" y="20" width="140" height="96" rx="4"/>
+                                <rect x="492" y="20" width="140" height="96" rx="4"/>
+                            </g>
+                            <g stroke="#1e5130" stroke-width="1.5" fill="#e3eadf">
+                                <rect x="656" y="20" width="140" height="96" rx="4"/>
+                                <rect x="820" y="20" width="139" height="96" rx="4"/>
+                            </g>
+                            <g font-size="14" font-weight="700" text-anchor="middle">
+                                <text x="70" y="50">Farmer</text><text x="70" y="68">partnerships</text>
+                                <text x="234" y="50">Field images</text>
+                                <text x="398" y="50">YOLO training</text><text x="398" y="68">&amp; evaluation</text>
+                                <text x="562" y="50">Optimisation</text>
+                                <text x="726" y="50">Edge inference</text>
+                                <text x="889" y="50">SMS</text>
+                            </g>
+                            <g font-size="11.5" fill="#5d6860" text-anchor="middle">
+                                <text x="70" y="92">data collection</text>
+                                <text x="234" y="72">~13,400 images</text><text x="234" y="90">annotation &amp;</text><text x="234" y="106">preprocessing</text>
+                                <text x="398" y="92">7 classes</text>
+                                <text x="562" y="72">quantisation</text><text x="562" y="90">(ONNX INT8)</text><text x="562" y="106">&amp; pruning</text>
+                                <text x="726" y="72">Raspberry Pi</text><text x="726" y="90">+ camera</text>
+                                <text x="889" y="72">results sent</text><text x="889" y="90">by text message</text>
+                            </g>
+                            <g stroke="#1e5130" stroke-width="1.5" marker-end="url(#ah)">
+                                <line x1="140" y1="68" x2="162" y2="68"/>
+                                <line x1="304" y1="68" x2="326" y2="68"/>
+                                <line x1="468" y1="68" x2="490" y2="68"/>
+                                <line x1="632" y1="68" x2="654" y2="68"/>
+                                <line x1="796" y1="68" x2="818" y2="68"/>
+                            </g>
+                            <g stroke="#9aa39b" stroke-width="1" fill="none">
+                                <path d="M1,140 v8 h631 v-8"/>
+                                <path d="M656,140 v8 h303 v-8"/>
+                            </g>
+                            <g font-size="12" fill="#5d6860" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">
+                                <text x="316" y="172">DEVELOPMENT</text>
+                                <text x="808" y="172">IN THE FIELD</text>
+                            </g>
+                        </g>
+                    </svg>
+            </div>
+        </section>
+
+        <section class="sec" aria-labelledby="approach">
+            <h2 id="approach">Approach</h2>
+            <div class="sec-body">
+                <h3>Modelling</h3>
+                <p>YOLO-based object detection, using a YOLOv11 nano model in the public repository, trained to locate and classify affected leaves within each photograph. Training emissions were tracked with CodeCarbon, the same environmental-cost practice I wrote about in the <a href="research.html">AI4AFS training manual</a>.</p>
+
+                <h3>Optimisation for the edge</h3>
+                <!-- REVIEW: the public repo shows quantisation (ONNX INT8). Confirm pruning was also applied, or remove it here and in the diagram. -->
+                <p>Trained models are compressed for resource-constrained devices through quantisation (export to ONNX with INT8 quantisation) and pruning, so they can run on CPU-only edge hardware.</p>
+
+                <h3>Deployment</h3>
+                <p>Inference runs on a Raspberry Pi with a USB or Pi camera, and communication is SMS-based, which works on basic mobile phones.</p>
+            </div>
+        </section>
+
+        <section class="sec" aria-labelledby="evaluation">
+            <h2 id="evaluation">Evaluation</h2>
+            <div class="sec-body">
+                <!-- REVIEW: add final evaluation metrics here once confirmed (and ideally published in the repo). -->
+                <p>I investigated how the models behave as field conditions change: lighting, camera angle, and shifts between the training data and what the camera sees after deployment. Comparing annotations with predictions on the same images is one way to see where a model struggles.</p>
+            </div>
+            <figure class="bleed">
+                    <div class="figure-pair">
+                        <div>
+                            <span class="label">Ground-truth annotations</span>
+                            <img src="assets/img/crop-val-labels.webp" width="1000" height="1000" loading="lazy" alt="A grid of sixteen field photographs of pepper plants with hand-annotated bounding boxes around affected and healthy leaves.">
+                        </div>
+                        <div>
+                            <span class="label">Model predictions</span>
+                            <img src="assets/img/crop-val-predictions.webp" width="1000" height="1000" loading="lazy" alt="The same sixteen photographs with the model's predicted bounding boxes, class labels and confidence scores.">
+                        </div>
+                    </div>
+                    <figcaption>A validation batch from a training run in the <a href="https://github.com/kadibia/NYP-">project repository</a>: annotations on the left, model predictions with confidence scores on the right.</figcaption>
+            </figure>
+        </section>
+
+        <section class="sec" aria-labelledby="contribution">
+            <h2 id="contribution">My contribution</h2>
+            <div class="sec-body">
+                <ul class="bullets">
+                    <li>Led the development of the detection pipeline: field data collection, annotation, preprocessing, model training and evaluation.</li>
+                    <li>Worked with approximately 13,400 agricultural images collected through farmer partnerships.</li>
+                    <li>Developed YOLO-based detection models for crop disease identification.</li>
+                    <li>Investigated model performance under changing field conditions, including variations in lighting and camera angles.</li>
+                    <li>Applied model optimisation techniques, including quantisation and pruning, for edge deployment.</li>
+                    <li>Contributed to the architecture integrating Raspberry Pi-based inference and SMS-powered communication.</li>
+                    <li>Contributed to research, technical documentation and knowledge-sharing around AI in agriculture.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="sec" aria-labelledby="recognition">
+            <h2 id="recognition">Recognition</h2>
+            <div class="sec-body">
+                <ul class="bullets">
+                    <li>Recognised as the second-best project among ten ATPS-supported projects.</li>
+                    <!-- REVIEW: add a link to The Sun article if one is available online. -->
+                    <li>Featured in The Sun newspaper for contributions to applied AI and agricultural innovation.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="sec" aria-labelledby="why">
+            <h2 id="why">Why it matters to my research</h2>
+            <div class="sec-body">
+                <p>This project connects directly to my research interests. A model that scores well on a held-out split can still fail quietly in a field it has never seen. That gap between development performance and deployed behaviour is the focus of my research on <a href="research.html">robustness and hardware-aware compression</a>, and my interest in <a href="ai-safety.html">AI evaluations</a> more broadly.</p>
+                <div class="actions">
+                    <a class="button" href="https://github.com/kadibia/NYP-">View the repository</a>
+                    <a class="arrow-link" href="projects.html">All projects</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact">
+        <div class="wrap">
+            <h2>Contact</h2>
+            <div>
+                <p class="footer-lead">Open to AI engineering roles, research collaborations, AI safety work and consulting.</p>
+                <ul class="footer-links">
+                    <li><a href="mailto:ikevudechukwuka@gmail.com">ikevudechukwuka@gmail.com</a></li>
+                    <li><a href="https://linkedin.com/in/chukwuka-ikevude">LinkedIn</a></li>
+                    <li><a href="https://github.com/kadibia">GitHub</a></li>
+                    <li><a href="https://x.com/Mr_Kadibia">X</a></li>
+                </ul>
+                <p class="colophon">© 2026 Chukwuka Ikevude. Building, evaluating and deploying intelligent systems for real-world impact.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
